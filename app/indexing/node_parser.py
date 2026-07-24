@@ -16,8 +16,18 @@ class RepositoryNodeParser:
     def parse(self, documents: list[Document]) -> list[BaseNode]:
 
         nodes = []
+        print("Total documents:", len(documents))
 
         for document in documents:
+            print("=" * 80)
+            print("Processing:", document.metadata["path"])
+    
+            print(document.metadata)
+            print(
+             "Processing:",
+               document.metadata["path"],
+              document.metadata["type"]
+             )
 
             file_type = document.metadata["type"]
 
@@ -28,9 +38,13 @@ class RepositoryNodeParser:
             elif file_type == "DOCUMENTATION":
                 nodes.extend(self.markdown_parser.parse(document))
                 print(document.metadata["path"], "-> MARKDOWN")
+                print("Calling MarkdownParser")
+                print("Returned MarkdownParser")
 
             else:
                 nodes.extend(self.config_parser.parse(document))
                 print(document.metadata["path"], "-> CONFIG")
+                print("Calling ConfigParser")
+                print("Returned ConfigParser")
 
         return nodes
