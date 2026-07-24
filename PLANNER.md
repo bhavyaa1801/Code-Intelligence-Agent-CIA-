@@ -1,220 +1,395 @@
+# CIA - Sprint 4 Planning
+
+## Goal
+
+Transform CIA from a simple Repository RAG into a Repository Intelligence Engine.
+
+Current Status:
+
+Repository
+    ↓
+Scanner
+    ↓
+Filter
+    ↓
+Classifier
+    ↓
+DocumentBuilder
+    ↓
+RepositoryNodeParser
+    ↓
+Tree-sitter (Python)
+    ↓
+Symbols
+    ↓
+SymbolMapper
+    ↓
+Vector Index
+    ↓
+Retriever
+    ↓
+Gemini
+
+Tree-sitter integration is complete.
+Next sprint focuses on:
+1. Multi-language parsing
+2. Retrieval Intelligence
 
 ---
 
-# Frontend Handoff Summary
+# Team Division
 
-## CIA Frontend
+## Developer 1 (Bhavya)
 
-The backend retrieval pipeline is half implemented.
+### Module Ownership
 
-The frontend should behave like ChatGPT, but specifically for repositories.
+Responsible for everything BEFORE SymbolMapper.
 
----
+Repository
+    ↓
+DocumentBuilder
+    ↓
+RepositoryNodeParser
+    ↓
+Tree-sitter
+    ↓
+Language Adapters
+    ↓
+Symbols
 
-## Pages
+### Sprint Tasks
 
-### 1. Home
+## Task 1 — Generic Tree-sitter Architecture
 
-Simple landing page.
+Current:
 
-Features:
+TreeSitterPythonParser
 
-- Project name
-- Description
-- "Start Chatting"
+Refactor into:
 
----
+tree_sitter/
+│
+├── tree_sitter_parser.py
+├── registry.py
+│
+└── adapters/
+    ├── base_adapter.py
+    ├── python_adapter.py
+    ├── javascript_adapter.py
+    ├── go_adapter.py
 
-### 2. Repository Screen
+Goal:
 
-Allow users to either:
-
-- Clone GitHub Repository
-- Open Existing Repository
-
-Input:
-
-```
-Repository URL
-```
-
-Button:
-
-```
-Index Repository
-```
-
-After indexing:
-
-Navigate to Chat.
+Remove language-specific logic from CodeParser.
 
 ---
 
-### 3. Chat Screen
+## Task 2 — Language Registry
 
-Layout:
+Implement registry:
 
-```
----------------------------------------
+{
+    "python": PythonAdapter(),
+    "javascript": JavascriptAdapter(),
+    "go": GoAdapter(),
+}
+
+CodeParser should never know language-specific implementation.
+
+---
+
+## Task 3 — Multi-language Support
+
+Current
+
+✅ Python
+
+Add
+
+□ JavaScript
+□ TypeScript
+□ Go
+
+Future
+
+□ Java
+□ C#
+□ Rust
+□ C++
+
+---
+
+## Task 4 — Better Symbol Extraction
+
+Current Symbol
+
+- name
+- qualified_name
+- parent
+- code
+
+Future
+
+- imports
+- docstring
+- decorators
+- parameters
+- return type
+- visibility
+- namespace/module
+
+Tree-sitter should produce richer Symbols.
+
+---
+
+## Deliverables
+
+✓ Generic Tree-sitter framework
+
+✓ Language Registry
+
+✓ Multi-language support
+
+✓ Rich Symbol objects
+
+---
+
+# Developer 2
+
+### Module Ownership
+
+Responsible for everything AFTER Symbols.
+
+Symbols
+    ↓
+SymbolMapper
+    ↓
+Embedding
+    ↓
+Retriever
+    ↓
+Prompt Builder
+    ↓
+Gemini
+
+Must NOT modify parser architecture.
+
+---
+
+## Task 1 — Improve SymbolMapper
+
+Current
+
+Only raw code is embedded.
+
+Improve node representation:
+
+--------------------------------
+
+Symbol Name
+
+Qualified Name
+
+Type
+
+Parent
+
+Language
+
+File
+
+Lines
+
+Source Code
+
+--------------------------------
+
+Goal:
+
+Generate richer semantic embeddings.
+
+---
+
+## Task 2 — Improve Prompt Builder
+
+Current Prompt
+
+Context
+
+Question
+
+Improve to
 
 Repository Name
 
----------------------------------------
+Relevant Symbols
 
-Chat Messages
+Relevant Files
 
----------------------------------------
+Relevant Classes
 
-Input Box
+Relevant Methods
 
-[ Send ]
+Question
 
----------------------------------------
-```
+Goal:
 
-Very similar to ChatGPT.
-
----
-
-### Message Types
-
-User
-
-```
-How is authentication implemented?
-```
-
-CIA
-
-```
-Authentication is implemented using...
-```
+Provide Gemini with structured repository context.
 
 ---
 
-### Show Retrieved Files (Optional Side Panel)
+## Task 3 — Hybrid Retrieval
+
+Current
+
+Vector Search only
+
+Implement
+
+Vector Search
+
++
+
+BM25
+
++
+
+Metadata Filters
+
+Merge all results.
+
+Goal:
+
+Higher retrieval accuracy.
+
+---
+
+## Task 4 — Metadata Retrieval
+
+Use metadata already available.
+
+Examples
+
+language
+
+path
+
+parent
+
+qualified_name
+
+symbol_type
+
+file_type
+
+Allow filtering before vector search.
 
 Example
 
-```
-Retrieved Files
+Question
 
-README.md
+"Show all Python methods inside RepositoryManager"
 
-auth.py
+↓
 
-jwt.py
+Metadata Filter
 
-database.py
-```
+↓
 
-Useful for debugging.
+Vector Search
 
----
+↓
 
-### Loading Screen
-
-While indexing
-
-```
-Scanning Repository...
-
-██████████
-
-Reading Files...
-
-██████████
-
-Building Index...
-
-██████████
-```
+Final Context
 
 ---
 
-### Settings
+## Task 5 — Retrieval Benchmark
 
-Allow changing
+Create evaluation dataset.
 
-- Gemini Model
-- Top K
-- Theme
+Questions
 
-(Not mandatory initially.)
+Where is login implemented?
 
----
+Explain GenerateService.
 
-## API Endpoints (Expected)
+How does authentication work?
 
-```
-POST /repository/index
+Which file initializes ChromaDB?
 
-POST /chat
+Where is PromptBuilder implemented?
 
-GET /repositories
+Measure
 
-DELETE /repository
-```
+- Correct file retrieved
+- Correct symbol retrieved
+- Final answer quality
 
-(Backend may evolve.)
+Goal
 
----
-
-## Design Style
-
-Minimal.
-
-Inspired by
-
-- ChatGPT
-- Cursor
-- Claude
-
-Avoid dashboards.
-
-Focus on conversation.
+Track retrieval improvements across versions.
 
 ---
 
-## Tech Stack
+## Deliverables
 
-- React
-- TypeScript
-- TailwindCSS
-- Vite
+✓ Better SymbolMapper
 
----
+✓ Better PromptBuilder
 
-## Nice-to-Have
+✓ Hybrid Retrieval
 
-- Markdown rendering
-- Syntax highlighting
-- Copy code button
-- Streaming responses
-- Dark mode
-- Repository selector
-- Chat history
+✓ Metadata-aware Retrieval
+
+✓ Retrieval Benchmark
 
 ---
 
-# Current Backend Status
+# Shared Contract
 
-✅ Repository Pipeline
+Both developers communicate ONLY through Symbol.
 
-✅ ChromaDB
+Symbol
 
-✅ Metadata Filtering
+↓
 
-✅ Gemini Planner
+SymbolMapper
 
-✅ Repository Retrieval
+Parser team owns everything before Symbol.
 
-✅ Prompt Builder
+Retrieval team owns everything after Symbol.
 
-✅ Chat Service
-
-🚧 Tree-sitter Integration (Current Work)
+Avoid changing Symbol structure without discussion.
 
 ---
 
-Once Tree-sitter is complete, the frontend won't need major changes—the backend will simply return more precise, symbol-aware answers.
+# Git Branches
+
+Developer 1
+
+feature/tree-sitter-framework
+
+Developer 2
+
+feature/retrieval-engine
+
+Merge only after sprint completion.
+
+---
+
+# Sprint Success Criteria
+
+✓ Python Tree-sitter remains functional
+
+✓ JavaScript supported
+
+✓ Generic Tree-sitter architecture complete
+
+✓ Better repository embeddings
+
+✓ Hybrid Retrieval implemented
+
+✓ Metadata-aware search working
+
+✓ Repository question answering noticeably improved
