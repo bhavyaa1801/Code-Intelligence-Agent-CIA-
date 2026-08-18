@@ -8,8 +8,8 @@ __pycache__/
 *.pyd
 
 # Virtual environments
-.venv/
-venv/
+.venv310/
+venv310/
 
 # IDE
 .vscode/

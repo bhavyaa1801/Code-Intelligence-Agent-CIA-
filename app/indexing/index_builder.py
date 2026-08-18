@@ -1,14 +1,22 @@
 from llama_index.core import VectorStoreIndex
 
-from app.indexing.node_parser import RepositoryNodeParser
-
 
 class IndexBuilder:
 
-    def build(self, documents):
+    def build(self, nodes):
 
-        parser = RepositoryNodeParser()
+        for i, node in enumerate(nodes):
 
-        nodes = parser.parse(documents)
+            print(f"Testing node {i+1}/{len(nodes)}")
+
+            try:
+                VectorStoreIndex([node])
+            except Exception as e:
+                print(f"FAILED on node {i}")
+                print(e)
+                print(node)
+                raise
+
+        print("All nodes are valid!")
 
         return VectorStoreIndex(nodes)

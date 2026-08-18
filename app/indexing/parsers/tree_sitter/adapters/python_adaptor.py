@@ -1,42 +1,33 @@
-from tree_sitter import Language, Parser
-import tree_sitter_python
+from tree_sitter import Node
 
+from app.indexing.parsers.tree_sitter.adapters.base_adapter import BaseAdapter
 from app.models.symbol import Symbol
 
 
-class TreeSitterPythonParser:
+class PythonAdapter(BaseAdapter):
 
-    def __init__(self):
+    def extract(
+        self,
+        root: Node,
+        code: str,
+        path: str,
+    ) -> list[Symbol]:
 
-        language = Language(tree_sitter_python.language())
-        self.parser = Parser(language)
+        symbols: list[Symbol] = []
 
-    def parse(self, code: str, path: str) -> list[Symbol]:
+        self._extract(
+            node=root,
+            code=code,
+            path=path,
+            symbols=symbols,
+            parent_class=None,
+        )
 
-     print(f"Parsing: {path}")
-
-     tree = self.parser.parse(code.encode())
-
-     print("Tree built")
-
-     symbols = []
-
-     self._extract(
-        node=tree.root_node,
-        code=code,
-        path=path,
-        symbols=symbols,
-        parent_class=None,
-     )
-
-     print(f"Finished: {path}")
-     print(f"Symbols: {len(symbols)}")
-
-     return symbols
+        return symbols
 
     def _extract(
         self,
-        node,
+        node: Node,
         code: str,
         path: str,
         symbols: list[Symbol],
@@ -109,7 +100,10 @@ class TreeSitterPythonParser:
                 parent_class,
             )
 
-    def _identifier(self, node) -> str:
+    def _identifier(
+        self,
+        node: Node,
+    ) -> str:
 
         for child in node.children:
 

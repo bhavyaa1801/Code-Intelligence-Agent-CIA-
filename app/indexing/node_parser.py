@@ -36,15 +36,17 @@ class RepositoryNodeParser:
                 print(document.metadata["path"], "-> CODE")
 
             elif file_type == "DOCUMENTATION":
-                nodes.extend(self.markdown_parser.parse(document))
-                print(document.metadata["path"], "-> MARKDOWN")
-                print("Calling MarkdownParser")
-                print("Returned MarkdownParser")
+                continue
+                # nodes.extend(self.markdown_parser.parse(document))
+                # print(document.metadata["path"], "-> MARKDOWN")
+                # print("Calling MarkdownParser")
+                # print("Returned MarkdownParser")
 
             else:
-                nodes.extend(self.config_parser.parse(document))
-                print(document.metadata["path"], "-> CONFIG")
-                print("Calling ConfigParser")
-                print("Returned ConfigParser")
+                continue
+                # nodes.extend(self.config_parser.parse(document))
+                # print(document.metadata["path"], "-> CONFIG")
+                # print("Calling ConfigParser")
+                # print("Returned ConfigParser")
 
         return nodes
